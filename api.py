@@ -1,19 +1,23 @@
 """FastAPI dashboard and inference API for the assessed pipeline."""
 import json
 import logging
+import sqlite3
+from datetime import date
+
+import history
 from contextlib import asynccontextmanager
 from time import monotonic
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from dashboard_service import MAX_BYTES, ROOT, assessment, classify_csv, explain, metadata
-from predict import MAX_LENGTH, load_model, predict, validate_message
+from predict import MAX_LENGTH, load_model, recorded_prediction, validate_message
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -24,6 +28,9 @@ async def lifespan(app):
         load_model()
     except FileNotFoundError:
         logger.error('{"event":"model_missing"}')
+    if history.enabled():
+        with history.database():
+            pass
     yield
 
 
@@ -39,7 +46,7 @@ async def record_request(request, call_next):
     logger.info(json.dumps({"event": "request", "route": getattr(route, "path", "other"),
                             "status": response.status_code,
                             "duration_ms": round((monotonic() - start) * 1000, 1)}))
-    if request.method == "POST":
+    if request.method == "POST" or request.url.path.startswith("/history"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -95,7 +102,7 @@ def analytics():
 
 @app.post("/predict", response_model=Prediction)
 def classify(payload: SMS):
-    return predict(payload.message)
+    return recorded_prediction(payload.message, "individual")
 
 
 @app.post("/explain")
@@ -121,3 +128,39 @@ async def batch(request: Request):
         raise HTTPException(422, str(exc)) from exc
     return Response(result, media_type="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="sms-results.csv"'})
+
+
+
+@app.exception_handler(sqlite3.Error)
+async def history_unavailable(request, exc):
+    return JSONResponse({"detail": "Prediction history is unavailable."}, status_code=503)
+
+
+def history_filters(q: str = Query("", max_length=200), label: Literal["ham", "spam"] | None = None,
+                    start: date | None = None, end: date | None = None):
+    if start and end and start > end:
+        raise HTTPException(422, "Start date must be on or before end date.")
+    return history.conditions(q, label, start, end)
+
+
+@app.get("/history")
+def prediction_history(filters=Depends(history_filters), page: int = Query(1, ge=1, le=1000000000),
+                       size: int = Query(20, ge=1, le=100)):
+    return history.listing(filters, page, size)
+
+
+@app.get("/history/export")
+def history_export(filters=Depends(history_filters)):
+    return StreamingResponse(history.export_rows(filters), media_type="text/csv",
+                             headers={"Content-Disposition": 'attachment; filename="prediction-history.csv"'})
+
+
+class ClearHistory(BaseModel):
+    confirm: bool = Field(strict=True)
+
+
+@app.delete("/history")
+def clear_history(payload: ClearHistory):
+    if not payload.confirm:
+        raise HTTPException(422, "Confirm clearing all prediction history.")
+    return {"deleted": history.clear()}

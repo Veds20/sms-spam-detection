@@ -9,7 +9,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside>
 <div class="brand"><span class="mark" aria-hidden="true">≋</span> SMS Observatory</div>
-<nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#classifier">SMS classifier</a><a href="#analytics">Model analytics</a><a href="#dataset">Dataset explorer</a><a href="#explain">Explainable AI</a><a href="#batch">Batch classification</a></nav>
+<nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#classifier">SMS classifier</a><a href="#analytics">Model analytics</a><a href="#dataset">Dataset explorer</a><a href="#explain">Explainable AI</a><a href="#batch">Batch classification</a><a href="#history">Prediction history</a></nav>
 <a class="docs" href="/docs">API documentation ↗</a>
 </aside>
 <main id="main">
@@ -36,5 +36,13 @@
 <section id="explain"><h2>Explainable AI</h2><p>Each matched term contributes its TF-IDF value multiplied by its fitted coefficient to the spam log-odds.</p><div id="explanation" aria-live="polite">Classify a message to inspect its strongest indicators.</div></section>
 <section id="batch"><h2>Batch classification</h2><p>Upload a UTF-8 CSV with a <code>message</code> column. Up to 500 records, 4,096 characters per message and 1 MiB per file. The service processes messages in memory.</p>
 <form id="upload"><label for="csv">CSV file</label><input type="file" id="csv" accept=".csv,text/csv" required><button class="primary" id="batch-btn">Process CSV →</button></form><div id="batch-status" role="status"></div><a id="download" download="sms-results.csv" hidden>Download classification results ↓</a></section>
+<section id="history"><h2>Prediction history</h2><p id="history-summary" aria-live="polite"></p>
+<form id="history-filters"><label>Masked message<input name="q" type="search" maxlength="200"></label>
+<label>Label<select name="label"><option value="">All labels</option><option>ham</option><option>spam</option></select></label>
+<label>From (UTC)<input type="date" name="start"></label><label>Through (UTC)<input type="date" name="end"></label>
+<button>Apply filters</button></form><div id="history-results"></div>
+<div class="history-actions"><button id="previous">Previous</button><span id="history-page" role="status"></span><button id="next">Next</button>
+<a id="history-export" download="prediction-history.csv">Export filtered CSV</a><button id="clear-history">Clear all history</button></div>
+<p id="history-error" role="alert"></p></section>
 <footer>SMS Observatory · Assessment dashboard <a href="/docs">Swagger API ↗</a></footer>
 </main></body></html>

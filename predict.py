@@ -4,7 +4,11 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
+from time import perf_counter
+
 import joblib
+
+import history
 
 MODEL = Path(__file__).resolve().parent / "models" / "spam_pipeline.joblib"
 MAX_LENGTH = 4096
@@ -33,12 +37,21 @@ def predict(message):
             "probabilities": dict(zip(model.classes_, map(float, values)))}
 
 
+def recorded_prediction(message, source):
+    start = perf_counter()
+    result = predict(message)
+    elapsed = (perf_counter() - start) * 1000
+    scores = result["probabilities"]
+    history.record([(message, result["label"], scores["ham"], scores["spam"])], source, elapsed)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("message", help="One quoted SMS")
     args = parser.parse_args()
     try:
-        result = predict(args.message)
+        result = recorded_prediction(args.message, "cli")
     except (ValueError, FileNotFoundError) as error:
         parser.error(str(error))
     print(json.dumps(result))

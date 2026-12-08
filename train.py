@@ -16,6 +16,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
+from history import masked_excerpt
 from dataset import ROOT, clean, load_data
 
 REPORTS = ROOT / "reports"
@@ -50,13 +51,6 @@ def candidates():
                                                        solver="liblinear", random_state=SEED)}
     return {name: Pipeline([("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
                             ("classifier", classifier)]) for name, classifier in models.items()}
-
-
-def masked_excerpt(message):
-    # Reveal only common topic words. Names, numbers and contact details stay hidden.
-    allowed = {"call", "free", "text", "stop", "claim", "prize", "win", "cash",
-               "reply", "urgent", "now", "today", "tomorrow", "home", "meeting"}
-    return " ".join(word.lower() if word.lower() in allowed else "[...]" for word in message.split()[:20])
 
 
 def main():

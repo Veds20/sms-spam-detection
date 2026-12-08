@@ -68,7 +68,7 @@ async function populate(path, target, render) {
 }
 populate("/analytics","metrics", renderAssessment);
 populate("/model","model", m => {
-  byId("model").textContent = [names[m.classifier], "TF-IDF · " + number(m.features) + " features", m.assessment].join("   /   ");
+  byId("model").textContent = [names[m.classifier], "TF-IDF · " + number(m.features) + " features"].join("   /   ");
 });
 populate("/health","status", h => {
   byId("status").textContent = h.status === "ready" ? "Service ready" : h.status;
@@ -129,6 +129,7 @@ byId("single").onsubmit = async event => {
   button.textContent = "Classifying…";
   try {
     const prediction = await (await request("/predict", options)).json();
+    refreshHistory();
     if (version !== revision) return;
     byId("label").textContent = prediction.label === "spam" ? "Spam" : "Ham · legitimate";
     for (const [label,value] of Object.entries(prediction.probabilities)) {
@@ -174,7 +175,67 @@ byId("upload").onsubmit = async event => {
     const res = await request("/batch", {method:"POST",headers:{"Content-Type":"text/csv"},body:file});
     download.href = URL.createObjectURL(await res.blob());
     download.hidden = false;
+    refreshHistory();
     byId("batch-status").textContent = "Classification complete. Rows follow input order.";
   } catch (error) { byId("batch-status").textContent = error.message; }
   finally { byId("batch-btn").disabled = fileInput.disabled = false; }
 };
+
+
+let historyPage = 1;
+let historyFilters = new URLSearchParams();
+let historyRequest = 0;
+async function refreshHistory() {
+  const revision = ++historyRequest;
+  const params = new URLSearchParams(historyFilters);
+  byId("history-export").href = "/history/export?" + params;
+  params.set("page", historyPage);
+  byId("history-error").textContent = "";
+  try {
+    const data = await (await request("/history?" + params)).json();
+    if (revision !== historyRequest) return;
+    const pages = Math.max(1, Math.ceil(data.matched / 20));
+    if (historyPage > pages) {
+      historyPage = pages;
+      return refreshHistory();
+    }
+    byId("history-summary").textContent = [
+      number(data.total) + " scanned", number(data.spam) + " spam", number(data.ham) + " ham",
+      percent(data.spam_rate) + " spam rate", data.enabled ? "Recording enabled" : "Recording disabled"
+    ].join(" · ");
+    byId("history-results").replaceChildren(data.items.length ? table(
+      ["ID","UTC time","Masked message","Label","Ham","Spam","Inference (ms)","Source"],
+      data.items.map(r => [r.id,r.timestamp.slice(0,19).replace("T"," "),r.masked_message,r.label,
+        percent(r.probability_ham),percent(r.probability_spam),r.inference_ms.toFixed(3),r.source])
+    ) : element("p","No matching predictions."));
+    byId("history-page").textContent = "Page " + historyPage + " of " + pages + " · " + data.matched + " matching";
+    byId("previous").disabled = historyPage <= 1;
+    byId("next").disabled = historyPage >= pages;
+    byId("clear-history").disabled = !data.total;
+  } catch (error) {
+    if (revision !== historyRequest) return;
+    byId("history-results").replaceChildren();
+    byId("history-page").textContent = "";
+    byId("history-error").textContent = error.message;
+  }
+}
+byId("history-filters").onsubmit = event => {
+  event.preventDefault();
+  historyFilters = new URLSearchParams();
+  for (const [key,value] of new FormData(event.target)) {
+    if (value) historyFilters.set(key,value);
+  }
+  historyPage = 1;
+  refreshHistory();
+};
+byId("previous").onclick = () => { historyPage--; refreshHistory(); };
+byId("next").onclick = () => { historyPage++; refreshHistory(); };
+byId("clear-history").onclick = async () => {
+  if (!window.confirm("Permanently clear all prediction history, including rows outside these filters?")) return;
+  try {
+    await request("/history", {method:"DELETE",headers:{"Content-Type":"application/json"},body:'{"confirm":true}'});
+    historyPage = 1;
+    await refreshHistory();
+  } catch (error) { byId("history-error").textContent = error.message; }
+};
+refreshHistory();

@@ -48,3 +48,12 @@ secrets.json
 *.msg
 *.mbox
 *.bundle
+
+# Local prediction history and downloads
+runtime/
+*.db
+*.db-*
+*.sqlite*
+prediction-history*.csv
+sms-results*.csv
+exports/

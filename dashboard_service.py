@@ -6,6 +6,9 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from time import perf_counter
+
+import history
 from predict import load_model, validate_message
 
 ROOT = Path(__file__).resolve().parent
@@ -32,7 +35,7 @@ def assessment():
 def metadata():
     model = load_model()
     vectorizer = model.named_steps["tfidf"]
-    return {"assessment": "v1.0.0-assessment", "classifier": type(model[-1]).__name__,
+    return {"assessment": history.MODEL_VERSION, "classifier": type(model[-1]).__name__,
             "vectorizer": type(vectorizer).__name__, "features": len(vectorizer.vocabulary_),
             "ngram_range": vectorizer.ngram_range, "classes": model.classes_.tolist()}
 
@@ -81,11 +84,18 @@ def classify_csv(data):
     if not messages:
         raise ValueError("Include at least one message record.")
     model = load_model()
+    start = perf_counter()
     scores = model.predict_proba(messages)
+    per_row_ms = (perf_counter() - start) * 1000 / len(messages)
+    records = []
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(["record", "label", *[f"probability_{label}" for label in model.classes_]])
     for index, values in enumerate(scores, start=1):
-        writer.writerow([index, model.classes_[values.argmax()], *values])
+        label = str(model.classes_[values.argmax()])
+        writer.writerow([index, label, *values])
+        probabilities = dict(zip(model.classes_, values))
+        records.append((messages[index-1], label, probabilities['ham'], probabilities['spam']))
+    history.record(records, 'batch', per_row_ms)
     return output.getvalue()
 
