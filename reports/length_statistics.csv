@@ -1,0 +1,17 @@
+unit,statistic,ham,spam
+characters,count,4517.0,642.0
+characters,mean,70.86694708877573,137.41433021806853
+characters,std,56.587620347709915,29.97559559017885
+characters,min,2.0,13.0
+characters,25%,34.0,131.0
+characters,50%,53.0,148.0
+characters,75%,91.0,157.0
+characters,max,910.0,223.0
+words,count,4517.0,642.0
+words,mean,14.235111799867168,23.6993769470405
+words,std,11.162186174415934,5.968583866458585
+words,min,1.0,2.0
+words,25%,7.0,21.25
+words,50%,11.0,25.0
+words,75%,19.0,28.0
+words,max,171.0,35.0

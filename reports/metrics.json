@@ -1,0 +1,106 @@
+{
+  "audit": {
+    "raw_rows": 5574,
+    "missing_messages": 0,
+    "missing_labels": 0,
+    "repeated_message_rows": 415,
+    "conflicting_messages": 0,
+    "conflicting_rows": 0,
+    "clean_rows": 5159
+  },
+  "classes": {
+    "raw": {
+      "ham": 4827,
+      "spam": 747
+    },
+    "clean": {
+      "ham": 4517,
+      "spam": 642
+    },
+    "train": {
+      "ham": 3613,
+      "spam": 514
+    },
+    "test": {
+      "ham": 904,
+      "spam": 128
+    }
+  },
+  "cv_spam_f1": {
+    "Dummy": {
+      "folds": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "MultinomialNB": {
+      "folds": [
+        0.9387755102040817,
+        0.9441624365482234,
+        0.9148936170212766,
+        0.9270833333333334,
+        0.9270833333333334
+      ],
+      "mean": 0.9303996460880496,
+      "std": 0.010217654319213206
+    },
+    "LogisticRegression": {
+      "folds": [
+        0.9607843137254902,
+        0.941747572815534,
+        0.916256157635468,
+        0.9371980676328503,
+        0.926829268292683
+      ],
+      "mean": 0.9365630760204052,
+      "std": 0.014973767224753933
+    }
+  },
+  "selected_model": "LogisticRegression",
+  "labels": [
+    "ham",
+    "spam"
+  ],
+  "confusion_matrix": [
+    [
+      896,
+      8
+    ],
+    [
+      8,
+      120
+    ]
+  ],
+  "test": {
+    "ham": {
+      "precision": 0.9911504424778761,
+      "recall": 0.9911504424778761,
+      "f1-score": 0.9911504424778761,
+      "support": 904.0
+    },
+    "spam": {
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1-score": 0.9375,
+      "support": 128.0
+    },
+    "accuracy": 0.9844961240310077,
+    "macro avg": {
+      "precision": 0.964325221238938,
+      "recall": 0.964325221238938,
+      "f1-score": 0.964325221238938,
+      "support": 1032.0
+    },
+    "weighted avg": {
+      "precision": 0.9844961240310077,
+      "recall": 0.9844961240310077,
+      "f1-score": 0.9844961240310077,
+      "support": 1032.0
+    }
+  }
+}

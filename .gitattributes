@@ -1,0 +1,5 @@
+# Preserve upstream bytes across Windows and Unix checkouts.
+data/SMSSpamCollection -text
+data/readme -text
+*.joblib binary
+*.png binary
