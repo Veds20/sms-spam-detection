@@ -40,7 +40,7 @@ The selected model achieved **98.45% accuracy** and **0.9643 macro F1**. Spam pr
 |---|---|
 | GET /health, /model, /analytics | Service readiness, fitted model metadata and assessment reports |
 | POST /predict | JSON with a `message` string. Returns a label and both probabilities. |
-| POST /explain | Same JSON input. Returns signed TF-IDF × coefficient contributions and total spam log-odds. |
+| POST /explain | Powers the Prediction Explanation section. Accepts the same JSON input and returns signed TF-IDF × coefficient contributions and total spam log-odds. |
 | POST /batch | UTF-8 CSV body with a `message` column and Content-Type `text/csv`. Returns record numbers, labels and scores in input order. |
 | GET /history | Summary, filtered count and paginated masked records |
 | GET /history/export | Download all matching records as CSV |

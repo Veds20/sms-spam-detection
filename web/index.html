@@ -9,7 +9,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside>
 <div class="brand"><span class="mark" aria-hidden="true">≋</span> SMS Observatory</div>
-<nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#classifier">SMS classifier</a><a href="#analytics">Model analytics</a><a href="#dataset">Dataset explorer</a><a href="#explain">Explainable AI</a><a href="#batch">Batch classification</a><a href="#history">Prediction history</a></nav>
+<nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#classifier">SMS classifier</a><a href="#analytics">Model analytics</a><a href="#dataset">Dataset explorer</a><a href="#explain">Prediction Explanation</a><a href="#batch">Batch classification</a><a href="#history">Prediction history</a></nav>
 <a class="docs" href="/docs">API documentation ↗</a>
 </aside>
 <main id="main">
@@ -33,7 +33,7 @@
 <section id="dataset"><h2>Dataset explorer</h2><p>English-language SMS from the <a href="https://doi.org/10.24432/C5CC84">UCI SMS Spam Collection ↗</a>.</p>
 <div class="columns"><div><h3>Class distribution</h3><div id="distribution"></div></div><div><h3>Message length</h3><label for="unit">Unit</label> <select id="unit"><option>characters</option><option>words</option></select><div id="lengths"></div></div></div>
 <h3>Cleaning policy</h3><p id="audit"></p><p>Trim labels and text, remove blanks, then group by case-folded text with whitespace collapsed. Exclude conflicting label groups and keep the first record in each remaining group before splitting.</p></section>
-<section id="explain"><h2>Explainable AI</h2><p>Each matched term contributes its TF-IDF value multiplied by its fitted coefficient to the spam log-odds.</p><div id="explanation" aria-live="polite">Classify a message to inspect its strongest indicators.</div></section>
+<section id="explain"><h2>Prediction Explanation</h2><p>Each matched term contributes its TF-IDF value multiplied by its fitted coefficient to the spam log-odds.</p><div id="explanation" aria-live="polite">Classify a message to inspect its strongest indicators.</div></section>
 <section id="batch"><h2>Batch classification</h2><p>Upload a UTF-8 CSV with a <code>message</code> column. Up to 500 records, 4,096 characters per message and 1 MiB per file. The service processes messages in memory.</p>
 <form id="upload"><label for="csv">CSV file</label><input type="file" id="csv" accept=".csv,text/csv" required><button class="primary" id="batch-btn">Process CSV →</button></form><div id="batch-status" role="status"></div><a id="download" download="sms-results.csv" hidden>Download classification results ↓</a></section>
 <section id="history"><h2>Prediction history</h2><p id="history-summary" aria-live="polite"></p>
