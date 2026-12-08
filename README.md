@@ -2,6 +2,25 @@
 
 A TF-IDF logistic regression model caught **120 of 128 spam messages** in a held-out set of 1,032 SMS messages. It incorrectly flagged eight legitimate messages. Both spam precision and recall were 93.75%.
 
+## Run the dashboard
+
+Open **http://127.0.0.1:8765/** after starting Uvicorn with the commands below. This branch serves the original assessment model and reports. The local upgrade uses HTML, CSS and vanilla JavaScript, with no frontend build step. [Model card](MODEL_CARD.md)
+
+| Route | Purpose |
+|---|---|
+| GET / | Interactive dashboard with single and batch inference |
+| GET /health | Readiness of the model and evaluation artifacts |
+| GET /model | Fitted classifier, vocabulary size, labels and assessment version |
+| GET /analytics | Saved metrics, class counts, length statistics and grouped errors |
+| POST /predict | Original JSON inference contract |
+| POST /explain | Same JSON input, with signed local contributions, intercept and total log-odds |
+| POST /batch | Raw UTF-8 CSV body with Content-Type text/csv |
+| GET /docs | Swagger UI |
+
+Batch requests accept one message column and optional extra columns, up to 500 records, 1 MiB and 4,096 characters per SMS. The downloadable CSV contains one-based record numbers, labels and both scores in source order. Validation rejects the entire upload on the first invalid record. Submitted text stays in request memory. Application logs contain route templates, status codes and elapsed time. Each server process loads its own copy of the trusted bundled pipeline.
+
+[Desktop screenshot](screenshots/dashboard-desktop.png) · [Mobile screenshot](screenshots/dashboard-mobile.png)
+
 ## Install and demonstrate
 
 Run commands from the repository root or extracted submission directory. The saved model is ready for prediction. The verified Windows environment used Anaconda Python 3.13.9.
@@ -12,7 +31,7 @@ $env:PATH = "C:\Users\Admin\anaconda3\Library\bin;$env:PATH"
 $env:MPLCONFIGDIR = Join-Path $env:TEMP 'sms-spam-mpl'
 & $python -m pytest -q
 & $python predict.py "URGENT claim your free cash prize now"
-& $python -m uvicorn api:app --host 127.0.0.1 --port 8765
+& $python -m uvicorn api:app --host 127.0.0.1 --port 8765 --no-access-log
 ```
 
 ### Portable installation
@@ -25,7 +44,7 @@ $python = '.\.venv\Scripts\python.exe'
 & $python -m pip install -r requirements-api.txt
 & $python -m pytest -q
 & $python predict.py "Can we meet for lunch today?"
-& $python -m uvicorn api:app --host 127.0.0.1 --port 8765
+& $python -m uvicorn api:app --host 127.0.0.1 --port 8765 --no-access-log
 ```
 
 On macOS or Linux, use the following commands.
@@ -35,7 +54,7 @@ python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements-api.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python predict.py "Can we meet for lunch today?"
-.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765 --no-access-log
 ```
 
 For a core-only installation, use `requirements.txt` and run `python -m pytest -q test_project.py` with the same interpreter. To deliberately regenerate the model and reports, run `& $python train.py` in PowerShell or `.venv/bin/python train.py` on macOS or Linux.
@@ -99,7 +118,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/predict `
     -ContentType 'application/json' -Body '{"message":"Can we meet for lunch today?"}'
 ```
 
-## Limitations and verification
+## Assessment limitations and original verification
 
 The corpus reflects historical English SMS and specific collection sources. New scams, other languages, and messages containing unfamiliar spellings can produce different error rates. Similar campaign templates can still occur across folds after duplicate removal. The random holdout measures performance within this corpus. The class-weighted probability scores have not been calibrated against present-day traffic.
 
@@ -109,13 +128,15 @@ All 15 tests passed (nine mandatory and six API cases). Starlette emitted one de
 
 **AI assistance disclosure.** OpenAI Codex wrote the implementation, tests, and documentation, ran the local training and evaluation, and summarized the generated outputs.
 
-## Push the assessment to a private GitHub repository
+## Upgrade verification and packaging
 
-Create an empty repository on GitHub with visibility set to **Private**, or confirm the destination repository is empty and private. Copy its HTTPS clone URL. From this local repository, substitute that URL for the placeholder below and push the assessment branch and tag.
+Run the full suite with the API dependencies installed. The local Windows run passed all 33 tests, including the original 15. One Starlette HTTPX TestClient deprecation warning remains. Tests check the tagged confusion matrix, local feature math, API and CLI compatibility, CSV validation and privacy. The upgrade used the saved model throughout.
+
+The separate upgraded submission ZIP includes the source, saved artifacts, tests, model card and container configuration. The baseline is tagged v1.0.0-assessment. GitHub Actions is configured to run the suite on Python 3.13. For container use, build and run from the project root with the following commands. The local verification environment had no running Docker daemon.
 
 ```sh
-git remote add origin https://github.com/OWNER/REPOSITORY.git
-git remote get-url origin
-git push -u origin main
-git push origin v1.0.0-assessment
+docker build -t sms-observatory .
+docker run --rm -p 127.0.0.1:8765:8000 sms-observatory
 ```
+
+The dashboard is intended for local demonstration. Public deployment requires operational controls such as authentication, TLS and rate limiting. OpenAI Codex also implemented and tested this upgrade.
