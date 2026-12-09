@@ -60,4 +60,5 @@ Set `SMS_HISTORY_ENABLED=0` before starting the service to disable recording. Ex
 
 The historical English corpus does not establish performance on current campaigns, multilingual messages or other traffic distributions. Similar templates can span partitions. The class-weighted probability scores lack deployment calibration. The dashboard is intended for local use.
 
-**AI assistance disclosure (estimate).** Approximately 80% of the implementation was AI-assisted using OpenAI Codex, including code generation, testing and documentation.
+**AI assistance disclosure (estimate).** Approximately 80% of the implementation was AI-assisted using OpenAI Codex, including code generation and testing.
+
